@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lynne's Supermarket - Eldoret | Shop Online</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial}
+body{background:#f5f5f5}
+header{background:#008000;color:#fff;padding:12px 15px;position:sticky;top:0;z-index:10}
+header h1{font-size:22px}
+header p{font-size:12px;opacity:.9}
+.topbar{display:flex;gap:8px;margin-top:10px}
+.topbar input{flex:1;padding:10px;border-radius:8px;border:none}
+.topbar button{background:#ffcc00;border:none;padding:10px 14px;border-radius:8px;font-weight:bold}
+.banner{background:#fff;margin:12px;border-radius:12px;padding:15px;display:flex;justify-content:space-between;align-items:center}
+.banner h2{font-size:18px}
+.banner span{color:#008000}
+.banner button{background:#008000;color:#fff;border:none;padding:10px 14px;border-radius:8px;margin-top:8px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:0 12px 10px}
+.cats button{white-space:nowrap;border:1px solid #ddd;background:#fff;padding:8px 14px;border-radius:20px}
+.cats button.active{background:#008000;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px 90px}
+.card{background:#fff;border-radius:12px;padding:10px;position:relative}
+.card .emoji{font-size:42px;text-align:center;background:#f9f9f9;border-radius:10px;padding:12px 0}
+.card h3{font-size:14px;margin:8px 0 2px;min-height:34px}
+.card small{color:#777}
+.price{font-weight:bold;font-size:16px;margin:6px 0}
+.old{color:#999;text-decoration:line-through;font-size:12px;font-weight:normal}
+.offer{background:#ff1744;color:#fff;font-size:11px;padding:3px 6px;border-radius:5px;position:absolute;top:10px;left:10px}
+.card button{width:100%;background:#008000;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:bold}
+.cartbtn{position:fixed;bottom:15px;left:15px;right:15px;background:#111;color:#fff;padding:15px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;font-weight:bold;z-index:20}
+#cartDrawer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-radius:18px 18px 0 0;padding:18px;display:none;max-height:85vh;overflow:auto;z-index:30;box-shadow:0 -5px 20px rgba(0,0,0,.2)}
+.item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:14px}
+.total{font-weight:bold;font-size:18px;margin:12px 0}
+.checkout{width:100%;background:#00a651;color:#fff;border:none;padding:14px;border-radius:10px;font-weight:bold;font-size:16px}
+.close{float:right;background:#eee;border:none;padding:6px 10px;border-radius:50%}
+footer{text-align:center;padding:15px;color:#777;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🛒 Lynne's Supermarket</h1>
+<p>📍 Eldoret - Zion Mall | Delivery in 45 mins | Pay with M-Pesa</p>
+<div class="topbar">
+<input id="search" placeholder="Search milk, bread, sugar..." oninput="render()">
+<button onclick="render()">Search</button>
+</div>
+</header>
+
+<div class="banner">
+<div>
+<h2>Weekend Offer! <span>Up to 20% OFF</span></h2>
+<p>Free delivery on orders over KSh 2,000</p>
+<button onclick="filterCat('All')">Shop Offers Now →</button>
+</div>
+<div style="font-size:45px">🛍️</div>
+</div>
+
+<div class="cats" id="cats"></div>
+<div class="grid" id="grid"></div>
+
+<div class="cartbtn" onclick="openCart()">
+<span>🛒 View Cart (<span id="count">0</span> items)</span>
+<span>KSh <span id="totalBtn">0</span></span>
+</div>
+
+<div id="cartDrawer">
+<button class="close" onclick="closeCart()">X</button>
+<h2>Your Cart</h2>
+<div id="cartItems"></div>
+<p>Delivery: KSh 150</p>
+<p class="total">Total: KSh <span id="grand">0</span></p>
+<input id="phone" placeholder="Your phone e.g 0722..." style="width:100%;padding:12px;margin-bottom:10px;border-radius:8px;border:1px solid #ddd">
+<input id="location" placeholder="Your estate in Eldoret e.g Pioneer" style="width:100%;padding:12px;margin-bottom:10px;border-radius:8px;border:1px solid #ddd">
+<button class="checkout" onclick="checkout()">Checkout with M-Pesa / WhatsApp</button>
+<p style="font-size:12px;color:#777;margin-top:8px;text-align:center">Demo store - No real payment will be taken</p>
+</div>
+
+<footer>Lynne's Supermarket © 2026 • Open 7am - 10pm Daily • 0722 000 000</footer>
+
+<script>
+let products=[
+{id:1,name:"Fresh Milk 500ml - Brookside",cat:"Dairy",price:65,old:75,emoji:"🥛",offer:"-13%"},
+{id:2,name:"White Bread 400g - Supa Loaf",cat:"Bakery",price:70,old:80,emoji:"🍞",offer:"-12%"},
+{id:3,name:"Sugar 1kg - Kabras",cat:"Pantry",price:210,old:230,emoji:"🍬",offer:"-9%"},
+{id:4,name:"Maize Flour 2kg - Jogoo",cat:"Pantry",price:285,old:310,emoji:"🌽",offer:"-8%"},
+{id:5,name:"Cooking Oil 1L - Elianto",cat:"Pantry",price:340,old:380,emoji:"🫗",offer:"-11%"},
+{id:6,name:"Eggs Tray 30pcs",cat:"Dairy",price:420,old:450,emoji:"🥚",offer:"-7%"},
+{id:7,name:"Rice 2kg - Pishori",cat:"Pantry",price:480,old:520,emoji:"🍚",offer:"-8%"},
+{id:8,name:"Coca-Cola 1.25L",cat:"Drinks",price:150,old:170,emoji:"🥤",offer:"-12%"},
+{id:9,name:"Bar Soap 200g - Dettol",cat:"Household",price:180,old:200,emoji:"🧼",offer:"-10%"},
+{id:10,name:"Laundry Powder 1kg - Omo",cat:"Household",price:320,old:350,emoji:"🧺",offer:"-9%"},
+{id:11,name:"Tea Leaves 250g - Ketepa",cat:"Pantry",price:260,old:0,emoji:"🍵",offer:""},
+{id:12,name:"Tomatoes 1kg - Fresh",cat:"Fresh",price:120,old:150,emoji:"🍅",offer:"-20%"},
+{id:13,name:"Onions 1kg",cat:"Fresh",price:140,old:0,emoji:"🧅",offer:""},
+{id:14,name:"Chicken 1kg - Kenchic",cat:"Fresh",price:550,old:600,emoji:"🍗",offer:"-8%"},
+{id:15,name:"Sausages 400g - Farmers Choice",cat:"Fresh",price:310,old:0,emoji:"🌭",offer:""},
+{id:16,name:"Biscuits - Britania",cat:"Snacks",price:110,old:130,emoji:"🍪",offer:"-15%"},
+];
+let cats=["All","Pantry","Dairy","Bakery","Fresh","Drinks","Household","Snacks"];
+let active="All"; let cart={};
+function renderCats(){
+document.getElementById('cats').innerHTML=cats.map(c=>`<button class="${c==active?'active':''}" onclick="filterCat('${c}')">${c}</button>`).join('');
+}
+function filterCat(c){active=c;renderCats();render();}
+function render(){
+let q=document.getElementById('search').value.toLowerCase();
+let list=products.filter(p=>(active=='All'||p.cat==active) && p.name.toLowerCase().includes(q));
+document.getElementById('grid').innerHTML=list.map(p=>`
+<div class="card">
+${p.offer?`<span class="offer">${p.offer}</span>`:''}
+<div class="emoji">${p.emoji}</div>
+<h3>${p.name}</h3>
+<small>${p.cat} • In Stock ✅</small>
+<div class="price">KSh ${p.price} ${p.old?`<span class="old">KSh ${p.old}</span>`:''}</div>
+<button onclick="add(${p.id})">+ Add to Cart</button>
+</div>`).join('');
+}
+function add(id){cart[id]=(cart[id]||0)+1; update();}
+function update(){
+let count=Object.values(cart).reduce((a,b)=>a+b,0);
+let total=Object.entries(cart).reduce((s,[id,q])=>s+products.find(p=>p.id==id).price*q,0);
+document.getElementById('count').innerText=count;
+document.getElementById('totalBtn').innerText=total;
+}
+function openCart(){
+document.getElementById('cartDrawer').style.display='block';
+let html='';
+if(Object.keys(cart).length==0) html='<p>Your cart is empty. Add something!</p>';
+Object.entries(cart).forEach(([id,q])=>{
+let p=products.find(x=>x.id==id);
+html+=`<div class="item"><span>${p.emoji} ${p.name} x ${q}</span><b>KSh ${p.price*q}</b></div>`;
+});
+document.getElementById('cartItems').innerHTML=html;
+let total=Object.entries(cart).reduce((s,[id,q])=>s+products.find(p=>p.id==id).price*q,0);
+document.getElementById('grand').innerText= total>0 ? total+150 : 0;
+}
+function closeCart(){document.getElementById('cartDrawer').style.display='none';}
+function checkout(){
+let phone=document.getElementById('phone').value;
+let loc=document.getElementById('location').value;
+if(!phone||!loc){alert('Please enter phone and estate');return;}
+let total=document.getElementById('grand').innerText;
+alert(`Demo Order Placed! 🎉\nTotal: KSh ${total}\nDeliver to: ${loc}\nPhone: ${phone}\n\nIn a real store, this would send you an M-Pesa prompt.`);
+cart={}; update(); closeCart();
+}
+renderCats(); render();
+</script>
+</body>
+</html>
